@@ -27,6 +27,7 @@ export default class About extends Page {
     this.reCalculate();
     this.placeMesh();
     this.elements.video?.play?.()?.catch?.(() => {});
+    this.createAcademics();
 
     this.elements.texts.forEach((element) => {
       split({ element });
@@ -37,6 +38,39 @@ export default class About extends Page {
       introAnimation.play();
       clearTimeout(temp);
     }, 1500);
+  }
+  createAcademics() {
+    const root = document.documentElement;
+    const open = this.element.querySelector(".academics__open");
+    const panel = this.element.querySelector(".academics");
+    if (!open || !panel) return;
+    const set = (state) => {
+      root.classList.toggle("is-academics-open", state);
+      open.setAttribute("aria-expanded", String(state));
+      panel.setAttribute("aria-hidden", String(!state));
+    };
+    this.academics = {
+      root,
+      onOpen: () => set(true),
+      onClose: () => set(false),
+      onKey: (e) => e.key === "Escape" && set(false),
+      closers: this.element.querySelectorAll("[data-academics-close]"),
+      open,
+    };
+    open.addEventListener("click", this.academics.onOpen);
+    this.academics.closers.forEach((el) =>
+      el.addEventListener("click", this.academics.onClose)
+    );
+    window.addEventListener("keydown", this.academics.onKey);
+  }
+  removeAcademics() {
+    const a = this.academics;
+    if (!a) return;
+    a.open.removeEventListener("click", a.onOpen);
+    a.closers.forEach((el) => el.removeEventListener("click", a.onClose));
+    window.removeEventListener("keydown", a.onKey);
+    a.root.classList.remove("is-academics-open");
+    this.academics = null;
   }
   update() {
     if (!this.material) return;
@@ -49,6 +83,7 @@ export default class About extends Page {
       this.mesh.material.uniforms.uShade
     );
     Canvas.navigate = async () => {
+      this.removeAcademics();
       this.removeEventListeners && this.removeEventListeners();
       gsap.to(this.element, { autoAlpha: 0 });
       await animation.play();
@@ -56,6 +91,7 @@ export default class About extends Page {
     };
   }
   destroy() {
+    this.removeAcademics();
     Canvas.scene.remove(this.mesh);
   }
 
