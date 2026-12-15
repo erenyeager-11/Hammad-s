@@ -8,7 +8,7 @@
 %screen-about {
   margin: 0 4rem;
   width: 139rem;
-  height: 100vh;
+  height: calc(var(--vh, 1vh) * 100);
   display: flex;
   flex-wrap: wrap;
   align-content: center;
@@ -52,5 +52,5 @@
 }
 %full-element {
   display: block;
-  height: 100vh;
+  height: calc(var(--vh, 1vh) * 100);
 }

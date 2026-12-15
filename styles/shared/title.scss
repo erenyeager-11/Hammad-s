@@ -67,12 +67,12 @@
 }
 %title-page {
   @extend %hard-center;
-  height: 50vh;
+  height: calc(var(--vh, 1vh) * 50);
   display: grid;
   gap: 2rem;
   pointer-events: none;
   @include media("<phone") {
-    height: 55vh;
+    height: calc(var(--vh, 1vh) * 55);
     gap: 1rem;
   }
 }

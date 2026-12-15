@@ -23,6 +23,6 @@
   text-align: center;
   bottom: 9rem;
   @include media("<phone") {
-    bottom: clamp(0rem, 5.8rem, 10vh);
+    bottom: clamp(0rem, 5.8rem, calc(var(--vh, 1vh) * 10));
   }
 }

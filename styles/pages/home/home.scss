@@ -3,10 +3,10 @@
 }
 .home__wrapper {
   @extend %hard-center;
-  height: 50vh;
+  height: calc(var(--vh, 1vh) * 50);
 
   @include media("<phone") {
-    margin: 7.5vh 0;
+    margin: calc(var(--vh, 1vh) * 7.5) 0;
   }
 }
 .home__heading {
@@ -45,7 +45,7 @@
   position: fixed;
   width: 100%;
   left: 0;
-  top: calc(50vh + 7rem);
+  top: calc(calc(var(--vh, 1vh) * 50) + 7rem);
   bottom: 8rem;
   @include media("<phone") {
     bottom: max(4rem, 40px);

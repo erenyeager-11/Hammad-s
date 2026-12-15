@@ -2,7 +2,7 @@
   overflow: hidden;
   position: relative;
   width: 100vw;
-  height: 100vh;
+  height: calc(var(--vh, 1vh) * 100);
   pointer-events: none;
   left: 0;
   top: 0;
@@ -11,11 +11,13 @@
   // margin: 0 4.3rem;
   display: flex;
   position: absolute;
-  top: 65vh;
+  top: calc(var(--vh, 1vh) * 60);
   gap: 4.3rem;
   pointer-events: auto;
+  will-change: transform;
+  touch-action: none;
   @include media("<phone") {
-    top: 47.5vh;
+    top: calc(var(--vh, 1vh) * 47.5);
     gap: 1.6rem;
     padding: 0 1.6rem;
   }
@@ -138,4 +140,6 @@
 .playground__project__image {
   border-radius: 1rem;
   opacity: 0;
+  pointer-events: none;
+  -webkit-user-drag: none;
 }

@@ -3,7 +3,7 @@
 .contact__details__wrapper {
   position: fixed;
   left: 117rem;
-  top: 60vh;
+  top: calc(var(--vh, 1vh) * 60);
   bottom: 0;
   display: grid;
   gap: 1.5rem;
@@ -17,7 +17,7 @@
     grid-template-columns: 1fr 1fr;
     width: 100%;
     left: 0;
-    top: 42.5vh;
+    top: calc(var(--vh, 1vh) * 42.5);
   }
 }
 .contact__detail {

@@ -4,11 +4,11 @@
   @extend %fixed;
   color: $color-white;
   display: grid;
-  top: calc(50vh + 17.3rem / 2);
+  top: calc(calc(var(--vh, 1vh) * 50) + 17.3rem / 2);
   bottom: 0;
   cursor: pointer;
   @include media("<phone") {
-    top: 50vh;
+    top: calc(var(--vh, 1vh) * 50);
   }
 }
 .work__experience {

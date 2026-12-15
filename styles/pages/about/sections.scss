@@ -1,7 +1,7 @@
 .about__sections__wrapper {
   @include media("<phone") {
     display: grid;
-    margin-top: 42.5vh;
+    margin-top: calc(var(--vh, 1vh) * 42.5);
     gap: clamp(0rem, 6.5rem, 65px);
     position: absolute;
     width: 100%;
@@ -37,7 +37,7 @@
     height: 22.5rem;
     position: absolute;
     margin: 0 0 0 2rem;
-    bottom: 52vh;
+    bottom: calc(var(--vh, 1vh) * 52);
     top: unset;
     right: 4rem;
     overflow: hidden;

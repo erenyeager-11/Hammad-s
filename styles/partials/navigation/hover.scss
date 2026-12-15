@@ -20,21 +20,21 @@
   .navigation__wrapper {
     background: $color-black;
     z-index: $z-1;
-    height: 100vh;
+    height: calc(var(--vh, 1vh) * 100);
     top: 0;
     opacity: 0;
     &:before {
       content: "";
       width: 100vw;
       height: 20em;
-      top: calc(50vh + 20rem / 2);
+      top: calc(calc(var(--vh, 1vh) * 50) + 20rem / 2);
       background: $color-black;
       position: absolute;
       z-index: $z-1;
     }
     @include media("<phone") {
-      // top: calc(50vh - 30rem / 2);
-      top: 25vh;
+      // top: calc(calc(var(--vh, 1vh) * 50) - 30rem / 2);
+      top: calc(var(--vh, 1vh) * 25);
       background: transparent;
       &::before {
         display: none;

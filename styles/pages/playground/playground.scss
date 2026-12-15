@@ -1,4 +1,5 @@
 .playground {
+  touch-action: none;
 }
 .playground__wrapper {
 }
@@ -13,16 +14,21 @@
 }
 .playground__heading__text {
   @extend %title-80;
-  span {
+  .playground__heading__track span {
     display: none;
   }
-  span:first-of-type {
+  .playground__heading__track span:first-of-type {
     display: block;
   }
   @include media("<phone") {
-    display: flex;
-    span {
+    .playground__heading__track {
+      display: flex;
+      width: max-content;
+      will-change: transform;
+    }
+    .playground__heading__track span {
       display: inline-block;
+      flex: none;
       padding: 0 3rem;
     }
   }

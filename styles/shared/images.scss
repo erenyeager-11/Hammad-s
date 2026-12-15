@@ -8,26 +8,13 @@
 }
 
 %project-images {
-  height: calc(19.75rem * 0.85);
-  width: calc(38rem * 0.85);
+  aspect-ratio: 8 / 5;
+  height: min(30rem, calc(var(--vh, 1vh) * 34));
   overflow: hidden;
-  &:first-of-type {
-    height: calc(24.9rem * 0.85);
-  }
-  &:last-of-type {
-    height: calc(22.7rem * 0.85);
-  }
+  border-radius: 1rem;
   @include media("<phone") {
-    height: clamp(0rem, 15.5rem, 150px);
+    height: auto;
     width: clamp(0rem, 27rem, 380px);
     margin: 0 auto;
-    display: none;
-    &:first-of-type {
-      height: clamp(0rem, 20.862rem, 200px);
-      display: unset;
-    }
-    &:last-of-type {
-      height: clamp(0rem, 19.019rem, 175px);
-    }
   }
 }

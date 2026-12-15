@@ -1,5 +1,8 @@
 html {
   overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   font-size: calc(100vw / 1440 * 10);
   @include media("<phone") {
     font-size: calc(100vw / 360 * 10);
@@ -7,9 +10,11 @@ html {
 }
 
 body {
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
   @extend %text-10;
   @extend %light-theme;
-  min-height: 100vh;
+  min-height: calc(var(--vh, 1vh) * 100);
   user-select: none;
   -webkit-user-drag: none;
   overflow: hidden;
