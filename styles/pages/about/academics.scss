@@ -1,0 +1,220 @@
+.academics__open {
+  position: fixed;
+  z-index: $z-3;
+  left: 4.3rem;
+  bottom: 2.2rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 1.1rem 2rem;
+  border-radius: 99px;
+  border: 1px solid $color-black;
+  background: transparent;
+  color: $color-black;
+  font: inherit;
+  font-size: 1.6rem;
+  cursor: pointer;
+  transition: background 0.4s $ease-out-expo, color 0.4s $ease-out-expo;
+  -webkit-tap-highlight-color: transparent;
+  &:hover {
+    background: $color-black;
+    color: $color-white;
+  }
+  @include media("<phone") {
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(var(--vh, 1vh) * 11.5);
+    font-size: 1.7rem;
+    padding: 1.2rem 2.4rem;
+  }
+}
+.academics__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: $z-3;
+  background: rgba(25, 33, 35, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s $ease-out-expo;
+}
+.academics {
+  position: fixed;
+  z-index: $z-3;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  max-width: 100%;
+  pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0s linear 0.6s;
+}
+.academics__sheet {
+  width: min(64rem, 100%);
+  max-height: calc(var(--vh, 1vh) * 82);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  background: $color-white;
+  color: $color-black;
+  border-radius: 2.4rem 2.4rem 0 0;
+  padding: 2.4rem 2.8rem 3.2rem;
+  transform: translate3d(0, 105%, 0);
+  transition: transform 0.7s $ease-out-expo;
+  will-change: transform;
+  @include media("<phone") {
+    padding: 2rem 1.8rem 3rem;
+  }
+}
+.is-academics-open {
+  .academics__backdrop {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .academics {
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+  .academics__sheet {
+    transform: translate3d(0, 0, 0);
+  }
+  .academics__bar__fill {
+    transform: scaleX(1);
+  }
+}
+.academics__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.academics__title {
+  font-size: 3.4rem;
+  line-height: 1;
+  font-style: italic;
+}
+.academics__close {
+  width: 4.2rem;
+  height: 4.2rem;
+  border-radius: 50%;
+  border: 1px solid $color-black;
+  background: transparent;
+  color: $color-black;
+  font: inherit;
+  font-size: 1.6rem;
+  cursor: pointer;
+}
+.academics__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding: 1rem 1.8rem;
+  border-radius: 99px;
+  background: $color-black;
+  color: $color-white;
+  font-size: 1.7rem;
+}
+.academics__dot {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: #1f9e63;
+  box-shadow: 0 0 0 0.4rem rgba(31, 158, 99, 0.3);
+}
+.academics__cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.4rem;
+  margin-top: 2.2rem;
+}
+.academics__card {
+  border: 1px solid $color-black;
+  border-radius: 1.8rem;
+  padding: 1.8rem 2rem;
+  min-width: 0;
+  @include media("<phone") {
+    padding: 1.4rem 1.5rem;
+  }
+}
+.academics__card__label {
+  font-size: 1.5rem;
+  opacity: 0.65;
+}
+.academics__card__value {
+  margin-top: 0.8rem;
+  font-size: 5.2rem;
+  line-height: 1;
+  &--text {
+    font-size: 3.4rem;
+    padding-top: 1.1rem;
+    @include media("<phone") {
+      font-size: 2.1rem;
+      padding-top: 1.9rem;
+    }
+  }
+  @include media("<phone") {
+    font-size: 4.4rem;
+  }
+}
+.academics__graph {
+  margin-top: 3rem;
+}
+.academics__graph__title {
+  font-size: 1.5rem;
+  opacity: 0.65;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.academics__bars {
+  list-style: none;
+  margin: 1.6rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 2rem;
+}
+.academics__bar__head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 2rem;
+  margin-bottom: 0.9rem;
+}
+.academics__bar__tag {
+  color: var(--c);
+  font-size: 1.7rem;
+}
+.academics__bar__track {
+  height: 1.6rem;
+  border-radius: 99px;
+  background: rgba(25, 33, 35, 0.1);
+  overflow: hidden;
+}
+.academics__bar__fill {
+  width: var(--w);
+  height: 100%;
+  border-radius: 99px;
+  background: var(--c);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 1.1s $ease-out-expo 0.35s;
+}
+.academics__bar:nth-child(2) .academics__bar__fill {
+  transition-delay: 0.5s;
+}
+.academics__bar:nth-child(3) .academics__bar__fill {
+  transition-delay: 0.65s;
+}
+.academics__note {
+  margin-top: 2rem;
+  font-size: 1.4rem;
+  opacity: 0.55;
+}
+.academics__card__value.academics__card__value--text {
+  @include media("<phone") {
+    font-size: 2.1rem;
+    padding-top: 1.9rem;
+  }
+}

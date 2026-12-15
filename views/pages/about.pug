@@ -35,3 +35,49 @@ block content
               | When I'm not shipping code, I'm probably nudging 
               | pixels by half a unit, or starting a sixth side 
               | project I don't need
+
+    button.academics__open(type="button" aria-expanded="false" aria-controls="academics")
+      span Academics
+      span.academics__open__arrow ↗
+
+    .academics__backdrop(data-academics-close)
+    aside#academics.academics(role="dialog" aria-modal="true" aria-label="Academics" aria-hidden="true")
+      .academics__sheet
+        .academics__top
+          p.academics__title Academics
+          button.academics__close(type="button" aria-label="Close academics" data-academics-close) ✕
+
+        p.academics__status
+          span.academics__dot
+          | Currently preparing for NEET
+
+        .academics__cards
+          .academics__card
+            p.academics__card__label 10th Board
+            p.academics__card__value 97%
+          .academics__card
+            p.academics__card__label 12th Board
+            p.academics__card__value.academics__card__value--text Ongoing
+
+        .academics__graph
+          p.academics__graph__title Subject strength
+          ul.academics__bars
+            li.academics__bar(style="--w:96%; --c:#1f9e63")
+              .academics__bar__head
+                span Biology
+                span.academics__bar__tag Best
+              .academics__bar__track
+                .academics__bar__fill
+            li.academics__bar(style="--w:80%; --c:#0080ff")
+              .academics__bar__head
+                span Physics
+                span.academics__bar__tag Excellent
+              .academics__bar__track
+                .academics__bar__fill
+            li.academics__bar(style="--w:22%; --c:#c90f0c")
+              .academics__bar__head
+                span Chemistry
+                span.academics__bar__tag Very poor
+              .academics__bar__track
+                .academics__bar__fill
+          p.academics__note Self-assessed. Working on Chemistry every day.
