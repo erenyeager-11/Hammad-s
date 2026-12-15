@@ -26,7 +26,7 @@ export default class About extends Page {
     super.create();
     this.reCalculate();
     this.placeMesh();
-    this.elements.video.play();
+    this.elements.video?.play?.()?.catch?.(() => {});
 
     this.elements.texts.forEach((element) => {
       split({ element });

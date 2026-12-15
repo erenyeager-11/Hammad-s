@@ -19,6 +19,10 @@ export default class Preloader extends Component {
     this.length = 0;
     this.limit = 301; //or 100
     this.assets = preloadables;
+    this.total =
+      this.assets.images.length +
+      Object.values(this.assets.textures).length +
+      Object.values(this.assets.exports).length;
     this.create();
   }
 
@@ -33,7 +37,7 @@ export default class Preloader extends Component {
     images.forEach((src) => {
       const image = new Image();
       image.src = src;
-      image.onload = () => this.onAssetLoaded();
+      image.onload = image.onerror = () => this.onAssetLoaded();
     });
     videos.forEach((src) => {
       const video = document.createElement("video");
@@ -71,10 +75,18 @@ export default class Preloader extends Component {
         this.limit
     );
     this.elements.progress.innerText = `${Math.min(percentage, 301)} / 301`;
-    if (percentage === this.limit) this.onCompleted();
+    if (this.length >= this.total) this.onCompleted();
   }
 
   async onCompleted() {
+    if (this.completed) return;
+    this.completed = true;
+    // wait (max 3s) for web fonts so the text doesn't jump after the intro
+    if (document.fonts?.ready)
+      await Promise.race([
+        document.fonts.ready,
+        new Promise((r) => setTimeout(r, 3000)),
+      ]);
     const temp = setTimeout(() => {
       this.dispatchEvent({ type: "preloaded" });
       clearTimeout(temp);

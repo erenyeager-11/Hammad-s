@@ -5,6 +5,8 @@ import Canvas from "components/Canvas";
 
 export default class Framework {
   constructor() {
+    this.lastWidth = innerWidth;
+    this.setViewportHeight();
     this.reCalculate();
     this.createCanvas();
     this.createPreloader();
@@ -16,7 +18,16 @@ export default class Framework {
 
   reCalculate() {
     this.isMobile = innerWidth < 768;
+    this.setViewportHeight();
     this.canvas?.reCalculate();
+  }
+
+  // 100vh lies on phones (address bar); this var is the real visible height
+  setViewportHeight() {
+    document.documentElement.style.setProperty(
+      "--vh",
+      `${window.innerHeight * 0.01}px`
+    );
   }
 
   createPreloader() {
@@ -61,14 +72,26 @@ export default class Framework {
   }
 
   onResize() {
-    this.reCalculate && this.reCalculate();
-    this.page.reCalculate && this.page.reCalculate();
-    this.router.reCalculate && this.router.reCalculate();
-    this.navigation.reCalculate && this.navigation.reCalculate();
+    // phones fire resize all the time (address bar, keyboard): debounce it
+    clearTimeout(this.resizeTimer);
+    this.resizeTimer = setTimeout(() => this.applyResize(), 120);
+  }
+
+  applyResize() {
+    const widthChanged = innerWidth !== this.lastWidth;
+    const wasMobile = this.lastWidth < 768;
+    this.lastWidth = innerWidth;
+    this.reCalculate();
+    this.page?.reCalculate && this.page.reCalculate();
+    // rebuilding the menu timelines mid-use breaks the open/close state,
+    // so only do it when the layout really changed
+    if (widthChanged && wasMobile !== this.isMobile)
+      this.navigation.reCalculate && this.navigation.reCalculate();
   }
 
   addEventListeners() {
     window.addEventListener("resize", this.onResize.bind(this));
+    window.addEventListener("orientationchange", this.onResize.bind(this));
     window.addEventListener("popstate", this.onBack.bind(this));
   }
 }

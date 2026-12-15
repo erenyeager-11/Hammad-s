@@ -5,6 +5,8 @@ import Prefix from "prefix";
 import { clamp, lerp } from "utils/math";
 import Reveal from "classes/Reveal";
 
+const DRAG_THRESHOLD = 8;
+
 export default class Playground extends Page {
   constructor() {
     super({
@@ -13,6 +15,7 @@ export default class Playground extends Page {
       elements: {
         projectWrapper: ".playground__projects__wrapper",
         title: ".playground__heading__text",
+        track: ".playground__heading__track",
         titleSpans: ".playground__heading__text span",
         body: ".playground__body",
         projects: ".playground__project",
@@ -23,101 +26,124 @@ export default class Playground extends Page {
   /** Life Cycle */
   create() {
     super.create();
+    this.scroll = { current: 0, target: 0, velocity: 0, limit: 0 };
+    this.drag = { active: false, moved: 0, lastX: 0, lastY: 0 };
+    this.marqueeX = 0;
+    this.lastTime = performance.now();
+    this.transformPrefix = Prefix("transform");
     this.reCalculate();
     this.createPalletes();
-    this.transformPrefix = Prefix("transform");
     this.Revealer = new Reveal({
       elements: { images: ".playground__project__image" },
+      threshold: 0.2,
     });
   }
+
   update() {
-    this.scroll && this.smoothScroll();
-    this.elements?.titleSpans && this.movetext();
+    const now = performance.now();
+    const dt = Math.min(now - this.lastTime, 50);
+    this.lastTime = now;
+    this.smoothScroll(dt);
+    this.movetext(dt);
   }
+
   destroy() {
-    this.Revealer.observer.disconnect();
+    this.Revealer?.observer.disconnect();
+    this.removeEventListeners();
   }
 
   reCalculate() {
     this.isMobile = innerWidth < 768;
-    this.scroll = {
-      current: 0,
-      target: 0,
-      last: { x: 0, y: 0, clientX: 0, clientY: 0 },
-      limit: this.elements.projectWrapper.clientWidth - window.innerWidth,
-    };
-    this.marquee = [];
-    this.elements.titleSpans.forEach((element) => {
-      const rect = element.getBoundingClientRect();
-      this.marquee.push({
-        end: -(rect.right + innerWidth * 0.65),
-        start: innerWidth * 0.9 - rect.left,
-        current: 0,
-        speed: 1,
-      });
-    });
+    const { projectWrapper, track, titleSpans } = this.elements;
+    // keep the user's position when the browser only fires a resize
+    // (e.g. mobile address bar showing / hiding)
+    this.scroll.limit = Math.max(
+      0,
+      projectWrapper.scrollWidth - window.innerWidth
+    );
+    this.scroll.target = clamp(0, this.scroll.limit, this.scroll.target);
+    this.scroll.current = clamp(0, this.scroll.limit, this.scroll.current);
+
+    const first = Array.isArray(titleSpans) || titleSpans?.length
+      ? titleSpans[0]
+      : titleSpans;
+    this.spanWidth = this.isMobile && first ? first.offsetWidth : 0;
+    if (!this.isMobile && track) track.style[this.transformPrefix] = "";
   }
 
-  onMousewheel(event) {
+  /** Input */
+  onWheel(event) {
     const { pixelX, pixelY } = NormalizeWheel(event);
-    const pixel = clamp(
-      0,
-      this.scroll.target + pixelY + pixelX,
-      this.scroll.limit
-    );
-    this.scroll.target = pixel < 0 ? 0 : pixel;
+    this.addToTarget(pixelX + pixelY);
   }
 
-  onTouchDown(event) {
-    this.isDown = true;
-    const clientX = event.clientX || event.touches[0]?.clientX;
-    const clientY = event.clientY || event.touches[0]?.clientY;
-    this.scroll.last.x = clientX;
-    this.scroll.last.y = clientY;
+  onPointerDown(event) {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    this.drag.active = true;
+    this.drag.moved = 0;
+    this.drag.lastX = event.clientX;
+    this.drag.lastY = event.clientY;
+    this.scroll.velocity = 0;
   }
 
-  onTouchMove(event) {
-    if (!this.isDown) return;
-    const clientX = event.clientX || event.touches[0]?.clientX;
-    const clientY = event.clientY || event.touches[0]?.clientY;
-
-    if (clientX === this.scroll.last.clientX) return;
-    if (clientY === this.scroll.last.clientY) return;
-
-    this.scroll.last.clientX = clientX;
-    this.scroll.last.clientY = clientY;
-
-    const client = this.scroll.last.x - clientX + this.scroll.last.y - clientY;
-    const pixel = clamp(0, this.scroll.target + client, this.scroll.limit);
-    this.scroll.target = pixel < 0 ? 0 : pixel;
+  onPointerMove(event) {
+    if (!this.drag.active) return;
+    const dx = this.drag.lastX - event.clientX;
+    const dy = this.drag.lastY - event.clientY;
+    this.drag.lastX = event.clientX;
+    this.drag.lastY = event.clientY;
+    this.drag.moved += Math.abs(dx) + Math.abs(dy);
+    // dominant axis only, so a slightly diagonal swipe doesn't jitter
+    const delta = Math.abs(dx) >= Math.abs(dy) ? dx : dy;
+    this.scroll.velocity = delta;
+    this.addToTarget(delta * (this.isMobile ? 1.15 : 1));
   }
 
-  onTouchUp() {
-    this.isDown = false;
+  onPointerUp() {
+    if (!this.drag.active) return;
+    this.drag.active = false;
+    // a little momentum on release feels native on phones
+    this.addToTarget(this.scroll.velocity * 12);
+    this.scroll.velocity = 0;
   }
 
-  smoothScroll() {
-    const scrollTo = clamp(
-      0,
-      this.scroll.limit,
-      lerp(this.scroll.current, this.scroll.target, 0.1)
-    );
-    this.scroll.current = scrollTo < 0.01 ? 0 : scrollTo;
+  onClickCapture(event) {
+    // don't open a project when the gesture was a swipe
+    if (this.drag.moved > DRAG_THRESHOLD) {
+      event.preventDefault();
+      event.stopPropagation();
+      this.drag.moved = 0;
+    }
+  }
+
+  onKeyDown(event) {
+    const step = innerWidth * 0.4;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown")
+      this.addToTarget(step);
+    if (event.key === "ArrowLeft" || event.key === "ArrowUp")
+      this.addToTarget(-step);
+  }
+
+  addToTarget(value) {
+    this.scroll.target = clamp(0, this.scroll.limit, this.scroll.target + value);
+  }
+
+  /** Frame */
+  smoothScroll(dt) {
+    const ease = 1 - Math.pow(1 - 0.12, dt / 16.67); // frame-rate independent
+    let current = lerp(this.scroll.current, this.scroll.target, ease);
+    if (Math.abs(current - this.scroll.target) < 0.05) current = this.scroll.target;
+    this.scroll.current = current;
     this.elements.projectWrapper.style[
       this.transformPrefix
-    ] = `translateX(-${this.scroll.current}px)`;
+    ] = `translate3d(${-current.toFixed(2)}px,0,0)`;
   }
-  movetext() {
-    this.elements.titleSpans.forEach((element, index) => {
-      if (!this.isMobile) {
-        element.style[this.transformPrefix] = "";
-        return;
-      }
-      this.marquee[index].current -= this.marquee[index].speed;
-      element.style[
-        this.transformPrefix
-      ] = `translateX(${this.marquee[index].current}px)`;
-    });
+
+  movetext(dt) {
+    const { track } = this.elements;
+    if (!track || !this.isMobile || !this.spanWidth) return;
+    this.marqueeX = (this.marqueeX + dt * 0.06) % this.spanWidth;
+    track.style[this.transformPrefix] = `translate3d(${-this.marqueeX.toFixed(2)}px,0,0)`;
   }
 
   createPalletes() {
@@ -132,20 +158,38 @@ export default class Playground extends Page {
       background: element.getAttribute("data-color"),
       duration: 1,
       ease: "expo",
+      overwrite: true,
     });
   }
-  tint() {}
 
   addEventListeners() {
-    window.addEventListener("mousewheel", this.onMousewheel.bind(this));
-    window.addEventListener("touchstart", this.onTouchDown.bind(this));
-    window.addEventListener("touchmove", this.onTouchMove.bind(this));
-    window.addEventListener("touchend", this.onTouchUp.bind(this));
+    this.handlers = {
+      wheel: this.onWheel.bind(this),
+      down: this.onPointerDown.bind(this),
+      move: this.onPointerMove.bind(this),
+      up: this.onPointerUp.bind(this),
+      click: this.onClickCapture.bind(this),
+      key: this.onKeyDown.bind(this),
+    };
+    const h = this.handlers;
+    window.addEventListener("wheel", h.wheel, { passive: true });
+    window.addEventListener("pointerdown", h.down, { passive: true });
+    window.addEventListener("pointermove", h.move, { passive: true });
+    window.addEventListener("pointerup", h.up, { passive: true });
+    window.addEventListener("pointercancel", h.up, { passive: true });
+    window.addEventListener("click", h.click, true);
+    window.addEventListener("keydown", h.key);
   }
   removeEventListeners() {
-    window.removeEventListener("mousewheel", this.onMousewheel.bind(this));
-    window.removeEventListener("touchstart", this.onTouchDown.bind(this));
-    window.removeEventListener("touchmove", this.onTouchMove.bind(this));
-    window.removeEventListener("touchend", this.onTouchUp.bind(this));
+    const h = this.handlers;
+    if (!h) return;
+    window.removeEventListener("wheel", h.wheel);
+    window.removeEventListener("pointerdown", h.down);
+    window.removeEventListener("pointermove", h.move);
+    window.removeEventListener("pointerup", h.up);
+    window.removeEventListener("pointercancel", h.up);
+    window.removeEventListener("click", h.click, true);
+    window.removeEventListener("keydown", h.key);
+    this.handlers = null;
   }
 }
